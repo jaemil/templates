@@ -15,7 +15,7 @@ packages/
 ## Rules
 
 - Keep shared validation in `packages/schemas`; do not duplicate schemas in `web/` or `app/`.
-- Keep Prisma schema and client setup in `packages/db`; apps should import the client and types from there.
+- Keep Prisma schema and client setup in `packages/db`; only server code imports the Prisma client.
 - Avoid importing app-specific code into shared packages.
 - Keep shared packages framework-agnostic unless their purpose is explicitly framework-specific.
 - Export stable public APIs from package entry points so apps do not rely on deep internal paths.
@@ -23,8 +23,8 @@ packages/
 
 ## Dependency Direction
 
-- `web/` may import from `packages/db` and `packages/schemas`.
-- `app/` may import from `packages/schemas` and shared DB types when needed.
+- Web server code may import from `packages/db` and `packages/schemas`. Browser components can consume schemas and API results.
+- `app/` may import from `packages/schemas` and consume inferred API result types. Any import of a database type must use `import type`.
 - `packages/schemas` should not import from `web/`, `app/`, or `packages/db`.
 - `packages/db` should not import from `web/` or `app/`.
 

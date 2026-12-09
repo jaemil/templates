@@ -1,6 +1,6 @@
 ## App Guide
 
-Use this guide for files under `app/`.
+Use the sections that apply to the selected Expo features under `app/` in the target project.
 
 ## Tech Stack
 
@@ -8,7 +8,7 @@ Use this guide for files under `app/`.
 - **Routing:** expo-router
 - **Data fetching:** TanStack Query
 - **Forms:** react-hook-form + Zod + zodResolver
-- **API:** oRPC HTTP calls to the web app
+- **API:** typed oRPC client when using a project-owned oRPC API
 - **Validation:** Zod schemas from `packages/schemas`
 - **Package manager:** bun
 - **Tasks:** Turborepo from the workspace root
@@ -38,36 +38,13 @@ app/
 - Use platform-specific files such as `.web.tsx` only when behavior really differs.
 - Run app tasks from the repo root with Turbo filters, such as `bun turbo dev --filter=app`, unless the root `package.json` defines a shorter script.
 
-## oRPC API Calls
+## oRPC API calls
 
-The app calls procedures exposed by the web app router over HTTP.
+For a project-owned oRPC API, configure a typed client with the fetch-based `RPCLink` in `app/src/lib/`. Point it at the server’s mounted RPC prefix using the validated API URL. Share the public router or contract type through a type-only import. Keep server procedure implementations on the host.
 
-- Only procedures exported from `web/src/routers/` are callable from the app.
-- Keep API base URL in a validated env module, commonly `EXPO_PUBLIC_API_URL`.
-- Import request schemas and inferred input types from `packages/schemas`.
-- Send the oRPC wire format expected by the web route.
-- Treat web-only procedures as unavailable to the app unless they are intentionally added to the router.
-
-Example mutation:
-
-```ts
-const mutation = useMutation({
-  mutationFn: async (input: CreateThingInput) => {
-    const response = await fetch(`${apiBaseUrl}/api/rpc/things.create`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ json: input }),
-    });
-
-    if (!response.ok) {
-      throw new Error(`Request failed (${response.status})`);
-    }
-
-    const data = await response.json();
-    return data.json;
-  },
-});
-```
+- Call the typed procedure from the TanStack Query query or mutation function. The link encodes nested procedure paths, selects the transport method, and decodes results and errors. [oRPC link](https://orpc.dev/docs/rpc/link)
+- For protected calls, have the link forward the session credentials expected by the server.
+- For an existing external API, follow its client contract. A local-only app can use device storage directly.
 
 ## Forms
 
@@ -83,24 +60,6 @@ const mutation = useMutation({
 - Use stable query keys, usually namespaced by feature.
 - Invalidate or update affected queries after successful mutations.
 - Keep fetch wrappers in `app/src/lib/` if more than one screen uses them.
-
-Example query:
-
-```ts
-export function useThings() {
-  return useQuery({
-    queryKey: ["things"],
-    queryFn: async () => {
-      const response = await fetch(`${apiBaseUrl}/api/rpc/things.list`);
-      if (!response.ok) {
-        throw new Error(`Request failed (${response.status})`);
-      }
-      const data = await response.json();
-      return data.json;
-    },
-  });
-}
-```
 
 ## Environment Variables
 

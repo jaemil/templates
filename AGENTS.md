@@ -2,7 +2,9 @@
 
 This template uses the AGENTS.md convention: keep global guidance here and put scoped instructions in the nearest directory-specific `AGENTS.md`.
 
-## Monorepo Shape
+For a new project, follow [INSTALL.md](INSTALL.md) to choose the target directory, surfaces, services, and sign-in methods. Apply the scoped guides to the parts selected for that project.
+
+## Possible target project layout
 
 ```
 .
@@ -14,7 +16,7 @@ This template uses the AGENTS.md convention: keep global guidance here and put s
     └── schemas/       # Shared Zod schemas and inferred input types
 ```
 
-## Fixed Stack
+## Stack for selected components
 
 - **Package manager:** bun only
 - **Monorepo runner:** Turborepo
@@ -24,7 +26,7 @@ This template uses the AGENTS.md convention: keep global guidance here and put s
 - **API:** oRPC shared by web and app
 - **Database:** Prisma in `packages/db`
 - **Validation:** shared Zod schemas in `packages/schemas`
-- **Auth:** better-auth with Google OAuth
+- **Auth:** Better Auth with the selected sign-in methods for project-owned authentication
 
 ## Where To Look
 
@@ -41,13 +43,13 @@ This template uses the AGENTS.md convention: keep global guidance here and put s
 - Run cross-workspace tasks through Turborepo from the repo root, usually `bun turbo <task>` or a root `bun <script>` that delegates to Turbo.
 - Use Turbo filters for scoped work, for example `bun turbo build --filter=web` or `bun turbo lint --filter=@repo/schemas`.
 - Put reusable validation in `packages/schemas`; do not duplicate schemas in app-specific code.
-- Import Prisma client and DB types from `packages/db`; do not instantiate Prisma clients in apps.
+- Import the Prisma client from `packages/db` in server code only. Mobile and browser clients consume API results.
 - Expose only mobile-safe procedures through the web oRPC router; internal web-only procedures can stay action-only.
 - After Prisma schema changes, run the migration script from the workspace root, usually `bun migration:create`.
 
 ## Common Commands
 
-Use the exact scripts defined in `package.json`, but prefer this shape:
+In the generated project, use the scripts defined in its root manifest. Common examples include:
 
 ```sh
 bun dev                      # Run the default Turbo dev pipeline

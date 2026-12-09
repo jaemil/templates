@@ -1,6 +1,6 @@
 ## Web App Guide
 
-Use this guide for files under `web/`.
+Use this guide for the selected features in the target project’s `web/` workspace. An API-only host uses the server sections.
 
 ## Tech Stack
 
@@ -8,10 +8,12 @@ Use this guide for files under `web/`.
 - **UI:** shadcn/ui + TailwindCSS
 - **Forms:** react-hook-form + Zod + zodResolver
 - **API:** oRPC procedures, server actions, and HTTP routes
-- **Auth:** better-auth with Google OAuth
+- **Auth:** Better Auth with the sign-in methods selected during setup
 - **Database:** Prisma via `packages/db`
 - **Validation:** Zod schemas from `packages/schemas`
 - **Tasks:** Turborepo from the workspace root
+
+For a new web workspace, resolve the current stable Next.js version at setup time. These conventions were checked against 16.5.1. Define the web lint task with the ESLint CLI and run lint separately from the production build through Turbo. [Next.js releases](https://registry.npmjs.org/next/latest) · [Next.js 16 upgrade guide](https://nextjs.org/docs/app/guides/upgrading/version-16)
 
 ## Structure
 
@@ -34,7 +36,7 @@ web/src/
 - Validate env vars with Zod at startup. Import from typed env modules instead of reading `process.env` directly.
 - Run web tasks from the repo root with Turbo filters, such as `bun turbo dev --filter=web`, unless the root `package.json` defines a shorter script.
 
-## Feature Flow
+## Feature flow for a web feature using oRPC
 
 1. Add or reuse a Zod schema in `packages/schemas`.
 2. Add an oRPC procedure in `web/src/procedures/`.
@@ -113,16 +115,19 @@ Use parallel routes for dashboard sections that should stream independently.
 ```
 dashboard/
 ├── @overview/
+│   ├── default.tsx
 │   ├── page.tsx
 │   └── loading.tsx
 ├── @details/
+│   ├── default.tsx
 │   ├── page.tsx
 │   └── loading.tsx
+├── page.tsx
 └── layout.tsx
 ```
 
 - Every `@slot` should include `page.tsx` and `loading.tsx`.
-- Add `default.tsx` at boundaries where a slot might not match.
+- Give every named slot an explicit `default.tsx`. Choose what users see when a direct visit or reload has no matching slot content. An optional panel can return `null`.
 - Keep slot `page.tsx` files as async server components.
 - Use shadcn/ui `Skeleton` components in `loading.tsx`.
 - Receive slots as props in the parent layout.
@@ -135,7 +140,7 @@ Use `nuqs` for URL-based SSR pagination.
 - Merge pagination input into list procedure schemas.
 - Query with `skip: (page - 1) * pageSize` and `take: pageSize`.
 - Run item and count queries in parallel with `Promise.all`.
-- Use `createSearchParamsCache` and parsers from `nuqs/server` in server pages.
+- In the server page, resolve the asynchronous page prop with `await searchParams` and pass the result to the parser created with `createSearchParamsCache` from `nuqs/server`.
 - Use `useQueryState` with `shallow: false` in client pagination controls.
 
 ## Rate Limiting

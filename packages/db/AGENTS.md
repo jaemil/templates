@@ -9,7 +9,7 @@ Use this guide for files under `packages/db/`.
 ## Rules
 
 - Define database models in the Prisma schema here.
-- Export a single Prisma client instance for apps to import.
+- Export a single Prisma client instance for server code to import.
 - Export generated model types that web and app code may need.
 - Do not instantiate Prisma clients in `web/` or `app/`.
 - Keep database utilities server-safe; do not add React or app framework dependencies.
@@ -29,14 +29,14 @@ Use this guide for files under `packages/db/`.
 
 ## Import Pattern
 
-Apps should import from the package API:
+Server modules import from the database package entry point:
 
 ```ts
 import { prisma } from "@repo/db";
 import type { User } from "@repo/db";
 ```
 
-Use the actual workspace package name defined in `package.json`.
+Use the actual workspace package name defined in `package.json`. Expo and browser UI should consume the API result type. When a database type is explicitly needed in client code, use a type-only import.
 
 ## Turbo Tasks
 
