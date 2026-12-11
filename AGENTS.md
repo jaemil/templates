@@ -30,6 +30,7 @@ For a new project, follow [INSTALL.md](INSTALL.md) to choose the target director
 
 ## Where To Look
 
+- Follow [TESTING.md](TESTING.md) to add and run automated checks for implemented features in the target project.
 - `web/AGENTS.md` for Next.js, oRPC procedures, server/client component rules, forms, auth, i18n, pagination, rate limiting, and parallel routes.
 - `app/AGENTS.md` for Expo / React Native, oRPC HTTP calls, TanStack Query, forms, env vars, and app i18n.
 - `packages/AGENTS.md` for shared package rules.

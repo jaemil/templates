@@ -97,13 +97,17 @@ function onSubmit(values: CreateThingInput) {
 - Use typed procedure builders for role-specific procedures instead of manually checking roles in each handler.
 - Keep role names project-specific; do not hard-code reusable template logic to one domain.
 
+## Transactional email
+
+When React Email is selected, keep the templates in `web/src/emails/`. Render them on the server and send through the project's chosen email provider. For localized messages, pass the recipient's locale explicitly and translate both the subject and the body. Verify a selected flow with a test inbox, including the destination of its action link. [React Email documentation](https://react.email/docs/introduction)
+
 ## Internationalization
 
-Use `next-intl` when the project needs i18n.
+When the user selects web i18n, install `next-intl` in the web workspace and configure its App Router plugin. Verify that a representative page displays the expected text in each selected locale. [next-intl App Router setup](https://next-intl.dev/docs/getting-started/app-router)
 
-- Keep locale config in `web/src/i18n/routing.ts`.
+- For locale-based URLs, keep locale config in `web/src/i18n/routing.ts`.
 - Load messages through `web/src/i18n/request.ts`.
-- Use locale-aware navigation helpers from `web/src/i18n/navigation.ts`.
+- When using locale-based URLs, use locale-aware navigation helpers from `web/src/i18n/navigation.ts`.
 - Add translation keys to every supported locale file under `web/src/messages/`.
 - Use `getTranslations` in server components and `useTranslations` in client components.
 - Use project-defined locale, tone, and fallback rules.

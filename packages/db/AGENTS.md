@@ -16,6 +16,8 @@ Use this guide for files under `packages/db/`.
 
 ## Migrations
 
+For local PostgreSQL, generate the Compose service and Bun database scripts described in [INSTALL.md](../../INSTALL.md). For production, apply committed migrations through the Railway pre-deploy step in [DEPLOYMENT.md](../../DEPLOYMENT.md).
+
 - After schema changes, run the workspace migration script from the monorepo root, usually `bun migration:create`.
 - Use `bun db:push` only for workflows where the project explicitly allows pushing without a migration.
 - Keep migration names descriptive and tied to the schema change.
