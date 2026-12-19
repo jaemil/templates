@@ -1,61 +1,34 @@
-## Project Guide
+# Working with the handbook
 
-This template uses the AGENTS.md convention: keep global guidance here and put scoped instructions in the nearest directory-specific `AGENTS.md`.
+For a project request, read [INSTALL.md](INSTALL.md). It selects what to build and where. Use the user's brief and the target's existing instructions. Ask about missing choices that change the work. For a planning request, return the selection and open decisions without making changes.
 
-For a new project, follow [INSTALL.md](INSTALL.md) to choose the target directory, surfaces, services, and sign-in methods. Apply the scoped guides to the parts selected for that project.
+Keep this repository Markdown-only. Create workspaces, install dependencies, configure services and run application checks in the chosen target. If asked to edit this handbook, update the relevant guides and check their links, including links from the setup guide.
 
-## Possible target project layout
+## Read the guides for the selected work
 
-```
-.
-├── web/               # Next.js App Router app
-├── app/               # Expo / React Native app
-├── turbo.json         # Turborepo task pipeline
-└── packages/
-    ├── db/            # Prisma schema, client, and generated DB types
-    └── schemas/       # Shared Zod schemas and inferred input types
-```
+Start with the relevant scoped guide and follow its topic links. Read these explicitly when working from another repository.
 
-## Stack for selected components
+- [Web](web/AGENTS.md) covers Next.js App Router, server-first rendering, shadcn/ui and Tailwind CSS.
+- [Mobile](app/AGENTS.md) covers Expo Router, React Native and TanStack Query.
+- [Backend](backend/AGENTS.md) covers server actions, shared oRPC APIs, authentication and optional services. A new API-only host lives in `web/` without a browser interface.
+- [Packages](packages/AGENTS.md) defines dependency boundaries. Share Zod schemas and inferred types through [schemas](packages/schemas/AGENTS.md). Only server code imports the Prisma runtime from [db](packages/db/AGENTS.md).
+- [Infrastructure](infrastructure/MONOREPO.md) covers Bun workspaces and Turbo. Use Bun as the only JavaScript package manager. Run project tasks from the root using the actual manifest scripts and Turbo filters.
+- [Testing](testing/AGENTS.md) maps each implemented journey to a check. [GitHub](infrastructure/GITHUB.md) and [Railway](infrastructure/RAILWAY.md) cover release environments and hosting.
 
-- **Package manager:** bun only
-- **Monorepo runner:** Turborepo
-- **Web:** Next.js App Router, SSR priority, shadcn/ui, TailwindCSS
-- **App:** Expo / React Native
-- **Forms:** react-hook-form + Zod + zodResolver
-- **API:** oRPC shared by web and app
-- **Database:** Prisma in `packages/db`
-- **Validation:** shared Zod schemas in `packages/schemas`
-- **Auth:** Better Auth with the selected sign-in methods for project-owned authentication
+## Resolve versions when you work
 
-## Where To Look
+1. **New projects.** Consult the relevant official setup guides and release notes. Check the latest stable releases and peer dependencies with [Bun package metadata](https://bun.sh/docs/pm/cli/info), for example `bun info next version`. Use the latest compatible stable set across the runtime, frameworks and plugins. If a dependency constrains that choice, record the reason. Check React against both Next.js and the Expo SDK when they share a workspace tree.
+2. **Existing projects.** Read the manifests, lockfile and platform configuration first. Use the installed versions' documentation. Preserve working versions unless the task calls for an upgrade. If a guide's example has drifted, adapt it to the supported API and explain any change to the agreed architecture.
+3. **Verify.** Record the choices in the target manifests and commit the Bun lockfile with the project. Check a frozen install, the relevant framework diagnostics, build and tests. Distinguish checks you ran from checks waiting on a device, provider or missing input.
 
-- Follow [TESTING.md](TESTING.md) to add and run automated checks for implemented features in the target project.
-- `web/AGENTS.md` for Next.js, oRPC procedures, server/client component rules, forms, auth, i18n, pagination, rate limiting, and parallel routes.
-- `app/AGENTS.md` for Expo / React Native, oRPC HTTP calls, TanStack Query, forms, env vars, and app i18n.
-- `packages/AGENTS.md` for shared package rules.
-- `packages/db/AGENTS.md` for Prisma schema, client exports, and migrations.
-- `packages/schemas/AGENTS.md` for shared Zod schemas, inferred types, and pagination schemas.
+## Leave instructions in the client project
 
-## Global Rules
+Create or update a short root `AGENTS.md` and scoped guides for the selected workspaces. Merge with existing project and framework instructions. Include only decisions that apply to that project.
 
-- Do not use npm, yarn, or pnpm commands.
-- When the user asks to create a new project, ask what features and surfaces they need before scaffolding. Clarify whether they need `web`, `app`, database, auth, shared schemas, API, i18n, and other optional pieces so unused workspaces are not created by default.
-- Run cross-workspace tasks through Turborepo from the repo root, usually `bun turbo <task>` or a root `bun <script>` that delegates to Turbo.
-- Use Turbo filters for scoped work, for example `bun turbo build --filter=web` or `bun turbo lint --filter=@repo/schemas`.
-- Put reusable validation in `packages/schemas`; do not duplicate schemas in app-specific code.
-- Import the Prisma client from `packages/db` in server code only. Mobile and browser clients consume API results.
-- Expose only mobile-safe procedures through the web oRPC router; internal web-only procedures can stay action-only.
-- After Prisma schema changes, run the migration script from the workspace root, usually `bun migration:create`.
+| Location in the target | What the next agent needs |
+| --- | --- |
+| Root | Product scope, workspace map, setup and test commands, version sources, release branches and open decisions |
+| `web/` or `app/` | Supported platforms, route and data patterns, sign-in boundary, active locales and a representative user journey |
+| Selected `packages/` | Public exports, consumers, validation ownership, migration and generation commands where applicable |
 
-## Common Commands
-
-In the generated project, use the scripts defined in its root manifest. Common examples include:
-
-```sh
-bun dev                      # Run the default Turbo dev pipeline
-bun build                    # Build all workspaces through Turbo
-bun lint                     # Lint all workspaces through Turbo
-bun typecheck                # Typecheck all workspaces through Turbo
-bun turbo dev --filter=web   # Run one workspace
-```
+Link back to the applicable handbook guides using their repository URL and the revision used when available. Resolve links from the target checkout. Keep local machine paths, credentials and unrelated client details out of the handoff. Preserve project-specific exceptions and explain why they exist.
