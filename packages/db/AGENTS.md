@@ -1,50 +1,12 @@
-## Database Package Guide
+# Database package
 
-Use this guide for files under `packages/db/`.
+Use `packages/db` when the project owns a server database. Keep the Prisma schema, generated client, migrations and public exports here. Follow the [shared package boundaries](../AGENTS.md).
 
-## Purpose
+| Task | Guide |
+| --- | --- |
+| Define models, generate types or consume the server client | [Prisma and PostgreSQL](PRISMA.md) |
+| Start PostgreSQL and open a SQL shell | [Local Docker Compose setup](../../infrastructure/DOCKER.md) |
+| Create, test or deploy a schema change | [Migration workflow](MIGRATIONS.md) |
+| Configure the hosted database and pre-deploy step | [Railway](../../infrastructure/RAILWAY.md) |
 
-`packages/db` owns Prisma schema, migrations, the Prisma client singleton, and generated database types.
-
-## Rules
-
-- Define database models in the Prisma schema here.
-- Export a single Prisma client instance for server code to import.
-- Export generated model types that web and app code may need.
-- Do not instantiate Prisma clients in `web/` or `app/`.
-- Keep database utilities server-safe; do not add React or app framework dependencies.
-
-## Migrations
-
-For local PostgreSQL, generate the Compose service and Bun database scripts described in [INSTALL.md](../../INSTALL.md). For production, apply committed migrations through the Railway pre-deploy step in [DEPLOYMENT.md](../../DEPLOYMENT.md).
-
-- After schema changes, run the workspace migration script from the monorepo root, usually `bun migration:create`.
-- Use `bun db:push` only for workflows where the project explicitly allows pushing without a migration.
-- Keep migration names descriptive and tied to the schema change.
-- If Turbo has database tasks configured, run them from the root and scope with the DB package filter when appropriate.
-
-## Environment
-
-- Load database env vars through the package's Prisma config or the project-approved env loader.
-- Do not scatter direct `process.env.DATABASE_URL` access through application code.
-- Keep production secrets out of committed files.
-
-## Import Pattern
-
-Server modules import from the database package entry point:
-
-```ts
-import { prisma } from "@repo/db";
-import type { User } from "@repo/db";
-```
-
-Use the actual workspace package name defined in `package.json`. Expo and browser UI should consume the API result type. When a database type is explicitly needed in client code, use a type-only import.
-
-## Turbo Tasks
-
-Prefer root-level scripts or Turbo filters:
-
-```sh
-bun migration:create
-bun turbo build --filter=@repo/db
-```
+Use the root Bun scripts and scoped Turbo tasks from the target repository. After a schema change, include the migration and verify client generation against the updated schema.

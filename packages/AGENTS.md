@@ -1,38 +1,12 @@
-## Shared Packages Guide
+# Shared packages
 
-Use this guide for files under `packages/`.
+Use the smallest set of packages needed by the [selected workspaces](../infrastructure/MONOREPO.md). Each package owns its dependencies and exports a stable API through its entry point. Keep app-specific helpers in the consuming workspace.
 
-## Purpose
+| Package | Owns | Consumers |
+| --- | --- | --- |
+| [`packages/db`](db/AGENTS.md) | Prisma schema, client, migrations and generated types | Server code only at runtime |
+| [`packages/schemas`](schemas/AGENTS.md) | Reusable Zod validation and inferred types | Web, mobile and server |
 
-Shared packages are the source of truth for code used by both `web/` and `app/`.
+Keep both packages independent of `web/` and `app/`. Shared schemas must also stay independent of the database package. Browser and native clients use API results. If a database type is explicitly required, use `import type`.
 
-```
-packages/
-├── db/        # Prisma schema, client, migrations, and generated DB types
-└── schemas/   # Zod schemas and inferred TypeScript input types
-```
-
-## Rules
-
-- Keep shared validation in `packages/schemas`; do not duplicate schemas in `web/` or `app/`.
-- Keep Prisma schema and client setup in `packages/db`; only server code imports the Prisma client.
-- Avoid importing app-specific code into shared packages.
-- Keep shared packages framework-agnostic unless their purpose is explicitly framework-specific.
-- Export stable public APIs from package entry points so apps do not rely on deep internal paths.
-- Run package tasks through Turborepo from the repo root, using filters for scoped work.
-
-## Dependency Direction
-
-- Web server code may import from `packages/db` and `packages/schemas`. Browser components can consume schemas and API results.
-- `app/` may import from `packages/schemas` and consume inferred API result types. Any import of a database type must use `import type`.
-- `packages/schemas` should not import from `web/`, `app/`, or `packages/db`.
-- `packages/db` should not import from `web/` or `app/`.
-
-## Turbo Filters
-
-Use the actual package names from each package's `package.json`:
-
-```sh
-bun turbo build --filter=@repo/db
-bun turbo typecheck --filter=@repo/schemas
-```
+Run tasks from the root with the package names in the target manifests. For example, `bun turbo run build --filter=@repo/db` builds the database package and `bun turbo run typecheck --filter=@repo/schemas` checks the schemas. Verify affected consumers after changing a public export.

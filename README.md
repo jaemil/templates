@@ -1,50 +1,33 @@
-# Full-stack project instructions for agents
+# Project templates
 
-This repository contains Markdown guides for setting up projects with Bun and Turborepo. The user chooses which parts their project needs, from a standalone website or offline mobile app to a shared web and mobile service.
+Use these Markdown guides to plan and build websites, web apps and native apps with Bun and Turborepo. Choose the parts you need, then build in a separate project.
 
-**Start with [INSTALL.md](INSTALL.md).** To use it, tell your agent “Follow INSTALL.md to set up my project” and give it the target directory and any requirements you already know. The agent will clarify the remaining choices and apply them in the target project.
+**[Start a project →](INSTALL.md)** · [Agent conventions](AGENTS.md) · [Testing](TESTING.md) · [Deployment and recovery](DEPLOYMENT.md)
 
-## How the guides fit together
+Open this repository in your coding agent and give it the target folder and a brief. To see the choices before anything is built, try this prompt.
 
-```mermaid
-flowchart TD
-    install["INSTALL.md · Choose surfaces and services"] --> build["Implement the selected features"]
-    guides["Root and scoped AGENTS.md · Workspace conventions"] --> build
-    build --> test["TESTING.md · Map features to tests"]
-    test --> unit["Unit tests · Vitest or Jest"]
-    test --> e2e["E2E tests · Browser, API, or device"]
-```
+> Follow INSTALL.md to plan a German and English website in `../studio`. Customers can request a class. Staff sign in to confirm requests. Email a confirmation when staff approve a request. No payments at launch. Show the proposed setup before creating files.
 
-## How a generated project fits together
+## Choose a starting point
 
-This example shows a website and a mobile app sharing a backend. Include the branches selected during setup. An offline Expo app, for example, can use device storage on its own.
+| What you're building | Target folders | Start here |
+| --- | --- | --- |
+| Public website or web app | `web/` | [Next.js](web/AGENTS.md) · [UI](web/UI.md) · [SEO](web/SEO.md) |
+| Offline iOS or Android app | `app/` | [Expo](app/AGENTS.md) · [Navigation](app/NAVIGATION.md) · [Device and remote data](app/DATA-FETCHING.md) |
+| Mobile app with an existing backend | `app/` | [Expo](app/EXPO.md) · [Existing API](backend/API.md) |
+| Mobile app with a new backend | `app/` and an API in `web/` | [Expo](app/AGENTS.md) · [API host](backend/AGENTS.md) · [oRPC](backend/ORPC.md) |
+| Web and mobile together | `web/`, `app/` and selected packages | [Web](web/AGENTS.md) · [Mobile](app/AGENTS.md) · [Shared packages](packages/AGENTS.md) |
+| API only | `web/` with route handlers | [Next.js](web/NEXTJS.md) · [Backend](backend/AGENTS.md) |
 
-```mermaid
-flowchart TD
-    browser["Web browser"] -->|Page requests and actions| server
-    mobile["app/ · Expo mobile app"] -->|oRPC over HTTP| server
-    server["web/ · Next.js server"] -->|Checks sessions| auth["Better Auth"]
-    server -->|Reads and writes| prisma["packages/db · Prisma"]
-    prisma --> db[("Database")]
-    browser -->|Signed file transfer| files[("Optional S3 file storage")]
-    mobile -->|Signed file transfer| files
-    mobile -.->|Validates forms| schemas["packages/schemas · Zod"]
-    server -.->|Validates input| schemas
-```
+The guide folders describe responsibilities. In a [generated project](infrastructure/MONOREPO.md#example-project), the server usually runs inside `web/` and only selected packages are created.
 
-Solid arrows show runtime calls. Dotted arrows show imports of shared validation code. Bun manages dependencies across the selected workspaces, and Turborepo runs their build and test tasks.
+## Guide library
 
-## Guides
-
-| Guide | When to use it |
+| Area | Guides |
 | --- | --- |
-| [Project conventions](AGENTS.md) | Workspace layout, Bun, and Turbo tasks |
-| [Testing](TESTING.md) | Ask an agent to run unit tests and automate each implemented feature on its web, API, or native surface |
-| [Deployment and recovery](DEPLOYMENT.md) | Host web and API services on Railway, apply production migrations, and rehearse restoring data and files |
-| [Web](web/AGENTS.md) | Next.js App Router, web UI, or an API host |
-| [Mobile](app/AGENTS.md) | Expo and React Native |
-| [Shared packages](packages/AGENTS.md) | Package boundaries and imports |
-| [Database](packages/db/AGENTS.md) | Server-side Prisma access and migrations |
-| [Schemas](packages/schemas/AGENTS.md) | Reusable Zod validation and types |
-
-Commands in these guides are examples for generated projects. Run the scripts defined in the target project's root manifest.
+| Web | [Next.js](web/NEXTJS.md) · [UI](web/UI.md) · [Forms](web/FORMS.md) · [Routing](web/ROUTING.md) · [Pagination](web/PAGINATION.md) · [SEO](web/SEO.md) · [next-intl](web/I18N.md) |
+| Mobile | [Expo](app/EXPO.md) · [UI](app/UI.md) · [Navigation](app/NAVIGATION.md) · [Forms](app/FORMS.md) · [Data fetching](app/DATA-FETCHING.md) · [i18next](app/I18N.md) |
+| Server | [API boundaries](backend/API.md) · [oRPC](backend/ORPC.md) · [Better Auth](backend/AUTH.md) · [Resend and React Email](backend/EMAIL.md) · [Railway Buckets](backend/STORAGE.md) · [Railway Redis](backend/RATE-LIMITING.md) · [Payment decisions](backend/PAYMENTS.md) |
+| Packages | [Boundaries](packages/AGENTS.md) · [Database](packages/db/AGENTS.md) · [Prisma](packages/db/PRISMA.md) · [Migrations](packages/db/MIGRATIONS.md) · [Shared schemas](packages/schemas/AGENTS.md) · [Zod](packages/schemas/ZOD.md) |
+| Infrastructure | [Bun and Turbo](infrastructure/MONOREPO.md) · [Docker](infrastructure/DOCKER.md) · [Environment variables](infrastructure/ENVIRONMENT.md) · [GitHub](infrastructure/GITHUB.md) · [Railway](infrastructure/RAILWAY.md) · [Recovery](infrastructure/BACKUPS.md) |
+| Verification | [Test plan](testing/AGENTS.md) · [Unit](testing/UNIT.md) · [Browser](testing/E2E.md) · [Mobile](testing/MOBILE.md) · [API](testing/API.md) |
